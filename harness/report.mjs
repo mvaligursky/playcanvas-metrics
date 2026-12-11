@@ -50,11 +50,14 @@ export const loadResults = () => {
     return [...latest.values()].sort((a, b) => a.engine.date.localeCompare(b.engine.date));
 };
 
+// engine v3 in development is built from main-v3, and compared only with other builds of it
+const isV3 = engine => engine.ref === 'main-v3';
+
 // the stored result of the newest build of the same library that is older than this one
 const previousOf = (result) => {
     return loadResults().filter((r) => {
         return r.engine.library === result.engine.library && r.engine.date < result.engine.date &&
-            engineId(r.engine) !== engineId(result.engine);
+            isV3(r.engine) === isV3(result.engine) && engineId(r.engine) !== engineId(result.engine);
     }).at(-1) ?? null;
 };
 

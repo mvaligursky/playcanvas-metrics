@@ -28,6 +28,10 @@ have the same outline as `reference.png` and nearly the same shading.
 
 - Clustered lighting is switched off (`scene.clusteredLightingEnabled = false`): a single
   directional light does not need it.
+- `playcanvas-v3` (engine v3): features `featureRender` and `featureLightsBasic`; clustered
+  lighting is a feature, so it is off by leaving it out. `webgl2` imports from `playcanvas/webgl`,
+  `webgpu` from `playcanvas/webgpu`, and `webgpu-or-webgl2` from `playcanvas`; each creates its
+  device with that entry point's `createGraphicsDevice`.
 
 ## three.js notes
 

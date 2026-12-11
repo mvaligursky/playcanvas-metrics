@@ -91,7 +91,7 @@ const runEngine = async (spec) => {
 
     const built = [];
     for (const scenario of scenarios) {
-        const { variants, unsupported } = select(scenario, engine.library, engine.version);
+        const { variants, unsupported } = select(scenario, engine.library, engine.selectVersion ?? engine.version);
         for (const item of unsupported) {
             result.bundles.push({ ...item, status: 'unsupported' });
         }

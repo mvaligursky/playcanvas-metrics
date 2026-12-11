@@ -249,6 +249,25 @@ Each scenario has a `README.md` with its spec, a `reference.png`, and a `scenari
   `unsupported`.
 - **When a scenario's spec changes**, bump `revision` and rerun every engine. The report does not
   join results of different revisions.
+
+### Engine v3 (temporary, until it is released)
+
+Engine v3 is developed on the engine's `main-v3` branch: `AppOptions#features` picks what an app
+bundles, and the `playcanvas/webgl` and `playcanvas/webgpu` entry points leave out the other
+device. Each scenario has a `playcanvas-v3` implementation for it (range `>=3.0.0`), whose
+`webgl2` and `webgpu` variants import from those entry points.
+
+```bash
+npm run bench -- --engine main-v3
+```
+
+- main-v3 shares version numbers with main (both are `2.25.0-beta`), so a build is recognised as v3
+  by its features (`framework/features/feature-all.js` and the device entry points), and picks the
+  implementations for 3.0.0. Its recorded version is unchanged.
+- Its single-device variants are compared with the whole of their own entry point.
+- The report shows main-v3 builds as a dashed "PlayCanvas v3" line of their own, after every v2
+  build, and compares them only with each other. Like any build from source, its results stay in
+  `results/local/`.
 - Every result records the implementation folder and a hash of its source, and the report marks
   where that changes.
 

@@ -112,21 +112,27 @@ const timelineChart = (id, series, metric, spark = false) => {
     draw(id, {
         type: 'line',
         data: {
-            datasets: Object.entries(series).map(([lib, points]) => {
+            // builds of engine v3 in development are a dashed line of their own, in the library's
+            // colour, so that they are not joined to v2
+            datasets: Object.entries(series).flatMap(([lib, points]) => [false, true].map((v3) => {
                 const color = libColor(lib);
-                return {
-                    label: libName(lib),
+                const own = points.filter(point => (point.track === 'v3') === v3);
+                return own.length ? {
+                    label: v3 ? `${libName(lib)} v3` : libName(lib),
                     lib,
-                    data: points.map(point => ({ x: Date.parse(point.date), y: point.size[metric] / 1024, point })),
+                    data: own.map(point => ({ x: Date.parse(point.date), y: point.size[metric] / 1024, point })),
                     borderColor: color,
                     backgroundColor: color,
                     borderWidth: 2,
-                    pointRadius: spark ? 0 : 4,
+                    borderDash: v3 ? [5, 4] : [],
+                    pointStyle: v3 ? 'rectRot' : 'circle',
+                    // a single v3 point would vanish from a bare trend line
+                    pointRadius: spark && !v3 ? 0 : 4,
                     pointHoverRadius: spark ? 4 : 7,
                     pointBorderColor: css('--surface'),
                     pointBorderWidth: 2
-                };
-            })
+                } : null;
+            })).filter(Boolean)
         },
         options
     });

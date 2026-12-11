@@ -37,6 +37,10 @@ Every implementation must:
 - Lights are dimmed through colour, not intensity, because the engine converts colour x intensity
   to linear as one value when intensity is below 1.
 - Resource handlers: `ContainerHandler` and `TextureHandler` only.
+- `playcanvas-v3` (engine v3): features `featureRender`, `featureGltfBasic` (no compressed
+  meshes), `featureTextureImage` (the embedded PNG and JPEG textures), `featureDirectionalPcf`,
+  `featureClusteredLights` and `featureLocalShadows`. Shadows use the default depth and normal
+  biases. Entry points and device creation are as in `spinning-cube`.
 
 ## three.js notes
 

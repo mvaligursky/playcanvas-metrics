@@ -50,12 +50,28 @@ const describe = (root, info) => {
         }
     }
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+
+    // Engine v3 has AppOptions#features and an entry point per device, 'playcanvas/webgl' and
+    // 'playcanvas/webgpu'. Its prereleases share version numbers with v2 (main-v3 is 2.25.0-beta
+    // like main), so it is recognised by the features instead, and picks the scenario
+    // implementations for 3.0.0.
+    const src = path.dirname(entry);
+    const devices = {
+        'playcanvas/webgl': path.join(src, 'index-webgl.js'),
+        'playcanvas/webgpu': path.join(src, 'index-webgpu.js')
+    };
+    const v3 = fs.existsSync(path.join(src, 'framework', 'features', 'feature-all.js')) &&
+        Object.values(devices).every(file => fs.existsSync(file));
+    const entries = { playcanvas: entry, ...(v3 ? devices : {}) };
+
     return {
         library: 'playcanvas',
         root,
         version: pkg.version,
-        // `import 'playcanvas'` is pointed at the unbundled modules
-        alias: { playcanvas: entry },
+        selectVersion: v3 && semver.major(semver.coerce(pkg.version)) < 3 ? '3.0.0' : pkg.version,
+        // the entry points are pointed at the unbundled modules, matched exactly so that
+        // 'playcanvas/webgl' is not read as a path inside 'playcanvas'
+        alias: Object.entries(entries).map(([name, file]) => ({ find: new RegExp(`^${name}$`), replacement: file })),
         // module ids in results are relative to this folder
         moduleRoot: path.join(root, 'build', 'playcanvas'),
         // where the whole-library build is made
@@ -65,11 +81,21 @@ const describe = (root, info) => {
         // minified bundle is recorded next to it; it is made with a different minifier.
         baselines: {
             'playcanvas, all exports': { everything: 'playcanvas' },
+            ...(v3 ? {
+                'playcanvas/webgl, all exports': { everything: 'playcanvas/webgl' },
+                'playcanvas/webgpu, all exports': { everything: 'playcanvas/webgpu' }
+            } : {}),
             'playcanvas.min.mjs': { files: [min] }
         },
         baselineName: 'playcanvas, all exports',
-        // the whole-library build a variant is tree-shaken from
-        wholeFor: () => 'playcanvas',
+        // the whole-library build a variant is tree-shaken from: on v3, a single-device variant
+        // is built from that device's entry point
+        wholeFor: (variant) => {
+            if (v3 && variant === 'webgl2') {
+                return 'playcanvas/webgl';
+            }
+            return v3 && variant === 'webgpu' ? 'playcanvas/webgpu' : 'playcanvas';
+        },
         ...info
     };
 };

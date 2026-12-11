@@ -56,6 +56,10 @@ const track = (engine) => {
     if (engine.source === 'npm') {
         return 'release';
     }
+    // engine v3 in development, shown as a line of its own until it is released
+    if (engine.ref === 'main-v3' && !engine.dirty) {
+        return 'v3';
+    }
     return engine.ref === 'main' && !engine.dirty ? 'main' : 'branch';
 };
 
@@ -163,6 +167,9 @@ const collect = (results, scenario) => {
             bundles: entries
         });
     }
+
+    // v3 builds come after every v2 build, so they do not interleave with main by date
+    engines.sort((a, b) => (a.track === 'v3') - (b.track === 'v3'));
 
     // the largest areas of a library keep their own colour everywhere; the rest fold into "Other"
     const areas = {};
