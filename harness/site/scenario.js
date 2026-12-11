@@ -200,7 +200,7 @@ function renderSize(list) {
             const links = entry.build ? `<a href="${ROOT}${entry.build}">run</a>${entry.picture ? `<a href="${ROOT}${entry.build}screenshot.png">picture</a>` : ''}` : '';
             return `<td>${kb(entry.size[state.metric])}${entry.verified ? '' : '<span class="tag">not checked</span>'}${links}</td>`;
         }).join('');
-        const tag = e.track === 'release' ? '' : `<span class="tag">${e.track}</span>`;
+        const tag = e.track === 'release' ? '' : `<span class="tag ${e.track}">${e.track}</span>`;
         return `<tr><td>${esc(engineName(e))}${tag}</td><td>${e.date}</td>${cells}<td>${kb(e.full[state.metric])}</td></tr>`;
     }).join('');
     $('sizeTable').innerHTML = `<thead><tr><th>Version</th><th>Released</th>${libBundles().map(k => `<th>${variantLabel(variantOf(k))}</th>`).join('')}<th>full library</th></tr></thead><tbody>${rows}</tbody>`;

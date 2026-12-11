@@ -14,6 +14,8 @@
     /* library names in text: the same hues as their lines, darkened where needed to stay readable */
     --playcanvas-text: #c24a00;
     --three-text: #1c5cab;
+    /* engine v3 in development: the pink slot, which no library or variant uses */
+    --v3-text: #a8325f;
     /* variant names in text, in the order of VARIANT_SLOTS: aqua, violet, yellow */
     --variant-1-text: #0e7a55;
     --variant-2-text: #4a3aa7;
@@ -46,6 +48,7 @@
         --neutral: #383835;
         --playcanvas-text: #ff6600;
         --three-text: #5598e7;
+        --v3-text: #e87ba4;
         --variant-1-text: #2fc08c;
         --variant-2-text: #a39af0;
         --variant-3-text: #e09a14;
@@ -136,6 +139,7 @@ td a { color: var(--text-2); margin-left: 8px; font-size: 12px; }
 .lib { font-weight: 600; }
 .lib-playcanvas { color: var(--playcanvas-text); }
 .lib-three { color: var(--three-text); }
+.tag.v3 { color: var(--v3-text); border-color: var(--v3-text); }
 .up { color: var(--up); }
 .down { color: var(--down); }
 .dim { color: var(--muted); }

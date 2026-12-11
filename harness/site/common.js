@@ -102,7 +102,10 @@ const timelineChart = (id, series, metric, spark = false) => {
     };
     // each library's name in the legend takes its colour
     options.plugins.legend.labels.generateLabels = chart => Chart.defaults.plugins.legend.labels.generateLabels(chart)
-    .map(label => ({ ...label, fontColor: libTextColor(chart.data.datasets[label.datasetIndex].lib) }));
+    .map((label) => {
+        const dataset = chart.data.datasets[label.datasetIndex];
+        return { ...label, fontColor: dataset.v3 ? css('--v3-text') : libTextColor(dataset.lib) };
+    });
     if (spark) {
         options.scales.x.display = false;
         options.scales.y.display = false;
@@ -112,14 +115,15 @@ const timelineChart = (id, series, metric, spark = false) => {
     draw(id, {
         type: 'line',
         data: {
-            // builds of engine v3 in development are a dashed line of their own, in the library's
-            // colour, so that they are not joined to v2
+            // builds of engine v3 in development are a dashed line of their own, in a colour of
+            // their own, so that they are not joined to v2
             datasets: Object.entries(series).flatMap(([lib, points]) => [false, true].map((v3) => {
-                const color = libColor(lib);
+                const color = v3 ? css('--s5') : libColor(lib);
                 const own = points.filter(point => (point.track === 'v3') === v3);
                 return own.length ? {
                     label: v3 ? `${libName(lib)} v3` : libName(lib),
                     lib,
+                    v3,
                     data: own.map(point => ({ x: Date.parse(point.date), y: point.size[metric] / 1024, point })),
                     borderColor: color,
                     backgroundColor: color,
